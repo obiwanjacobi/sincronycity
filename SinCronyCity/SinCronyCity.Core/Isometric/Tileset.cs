@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace SinCronyCity.Core.Isometric;
 
-public sealed class Tileset
+public sealed class TileSet
 {
     public required string TiledVersion { get; init; }
     public required string Version { get; init; }
@@ -19,11 +19,11 @@ public sealed class Tileset
     public Color? BackgroundColor { get; init; }
     public required RenderSize RenderSize { get; init; }
     public required FillMode FillMode { get; init; }
-    public required TilesetOrientation Orientation { get; init; }
+    public required TileSetOrientation Orientation { get; init; }
     public required ObjectAlignment ObjectAlignment { get; init; }
     public Transformation? Transformation { get; init; }
     public required Texture2D Image { get; init; }
-    public required IReadOnlyList<TilemapProperty> Properties { get; init; }
+    public required IReadOnlyList<TileMapProperty> Properties { get; init; }
 
     public int FirstTileId { get; internal set; }
 }
@@ -48,7 +48,7 @@ public enum FillMode
     AspectRatio
 }
 
-public enum TilesetOrientation
+public enum TileSetOrientation
 {
     Orthogonal,
     Isometric

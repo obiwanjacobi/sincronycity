@@ -4,15 +4,15 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace SinCronyCity.Core.Isometric.Tiled;
 
-public sealed class TilemapLoader
+public sealed class TileMapLoader
 {
     private readonly string _contentRoot;
     private readonly GraphicsDevice _graphicDevice;
-    private readonly Dictionary<string, Tileset> _tilesets = [];
-    private readonly Dictionary<string, Tilemap> _tilemaps = [];
+    private readonly Dictionary<string, TileSet> _tileSets = [];
+    private readonly Dictionary<string, TileMap> _tileMaps = [];
     private readonly Dictionary<string, Texture2D> _images = [];
 
-    public TilemapLoader(GraphicsDevice graphicDevice, string contentRootFolder)
+    public TileMapLoader(GraphicsDevice graphicDevice, string contentRootFolder)
     {
         _graphicDevice = graphicDevice;
         _contentRoot = contentRootFolder;
@@ -20,26 +20,26 @@ public sealed class TilemapLoader
 
     private string _subFolder = string.Empty;
 
-    public Tilemap LoadTilemap(string path)
+    public TileMap LoadTileMap(string path)
     {
-        if (_tilemaps.TryGetValue(path, out var tilemap)) return tilemap;
+        if (_tileMaps.TryGetValue(path, out var tileMap)) return tileMap;
 
         _subFolder = Path.GetDirectoryName(path);
 
         using var stream = OpenStream(path);
-        tilemap = TilemapReader.Read(stream, LoadTileset, LoadImage);
-        _tilemaps.Add(path, tilemap);
-        return tilemap;
+        tileMap = TileMapReader.Read(stream, LoadTileSet, LoadImage);
+        _tileMaps.Add(path, tileMap);
+        return tileMap;
     }
 
-    public Tileset LoadTileset(string path)
+    public TileSet LoadTileSet(string path)
     {
-        if (_tilesets.TryGetValue(path, out Tileset tileset)) return tileset;
+        if (_tileSets.TryGetValue(path, out TileSet tileSet)) return tileSet;
 
         using var stream = OpenStream(Path.Combine(_subFolder, path));
-        tileset = TilesetReader.Read(stream, LoadImage);
-        _tilesets.Add(path, tileset);
-        return tileset;
+        tileSet = TileSetReader.Read(stream, LoadImage);
+        _tileSets.Add(path, tileSet);
+        return tileSet;
     }
 
     private Texture2D LoadImage(string path)

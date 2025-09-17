@@ -8,52 +8,52 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace SinCronyCity.Core.Isometric.Tiled;
 
-public sealed class TilemapReader : TiledReader
+public sealed class TileMapReader : TiledReader
 {
-    public static Tilemap Read(Stream xmlStream,
-        Func<string, Tileset> loadTileset,
+    public static TileMap Read(Stream xmlStream,
+        Func<string, TileSet> loadTileset,
         Func<string, Texture2D> loadImage)
     {
         ArgumentNullException.ThrowIfNull(xmlStream);
         ArgumentNullException.ThrowIfNull(loadTileset);
         ArgumentNullException.ThrowIfNull(loadImage);
 
-        using var reader = new TilemapReader(xmlStream);
+        using var reader = new TileMapReader(xmlStream);
         return reader.ReadMap(loadTileset, loadImage);
     }
 
-    private TilemapReader(Stream xmlStream)
+    private TileMapReader(Stream xmlStream)
         : base(xmlStream)
     { }
 
-    private Tilemap ReadMap(Func<string, Tileset> loadTileset, Func<string, Texture2D> loadImage)
+    private TileMap ReadMap(Func<string, TileSet> loadTileset, Func<string, Texture2D> loadImage)
     {
         _reader.MoveToContent();
         ThrowIfElementIsNot("map");
-        var tilemapAttrs = ReadAttributes();
-        var tilesets = ReadTilesets(loadTileset);
+        var tileMapAttrs = ReadAttributes();
+        var tileSets = ReadTilesets(loadTileset);
         var layers = ReadLayers(loadImage);
 
-        return new Tilemap()
+        return new TileMap()
         {
-            Version = tilemapAttrs["version"],
-            TiledVersion = tilemapAttrs["tiledversion"],
-            TileSize = new Size(tilemapAttrs.ToInt("tilewidth"),
-                                tilemapAttrs.ToInt("tileheight")),
-            Size = new Size(tilemapAttrs.ToInt("width"),
-                            tilemapAttrs.ToInt("height")),
+            Version = tileMapAttrs["version"],
+            TiledVersion = tileMapAttrs["tiledversion"],
+            TileSize = new Size(tileMapAttrs.ToInt("tilewidth"),
+                                tileMapAttrs.ToInt("tileheight")),
+            Size = new Size(tileMapAttrs.ToInt("width"),
+                            tileMapAttrs.ToInt("height")),
 
-            Orientation = ToOrientation(tilemapAttrs["orientation"]),
-            RenderOrder = ToRenderOrder(tilemapAttrs["renderorder"]),
-            BackgroundColor = Coerce.ToColor(tilemapAttrs.Try("backgroundcolor")),
+            Orientation = ToOrientation(tileMapAttrs["orientation"]),
+            RenderOrder = ToRenderOrder(tileMapAttrs["renderorder"]),
+            BackgroundColor = Coerce.ToColor(tileMapAttrs.Try("backgroundcolor")),
             Layers = layers,
-            Tilesets = tilesets,
+            TileSets = tileSets,
         };
     }
 
-    private List<Tileset> ReadTilesets(Func<string, Tileset> loadTileset)
+    private List<TileSet> ReadTilesets(Func<string, TileSet> loadTileset)
     {
-        List<Tileset> tilesets = [];
+        List<TileSet> tileSets = [];
 
         var elementName = "";
 
@@ -61,18 +61,18 @@ public sealed class TilemapReader : TiledReader
         {
             elementName = _reader.LocalName;
 
-            var tilesetAttrs = ReadAttributes();
-            var tileset = loadTileset(tilesetAttrs["source"]);
-            tileset.FirstTileId = tilesetAttrs.ToInt("firstgid");
-            tilesets.Add(tileset);
+            var tileSetAttrs = ReadAttributes();
+            var tileSet = loadTileset(tileSetAttrs["source"]);
+            tileSet.FirstTileId = tileSetAttrs.ToInt("firstgid");
+            tileSets.Add(tileSet);
         }
 
-        return tilesets;
+        return tileSets;
     }
 
-    private List<TilemapLayer> ReadLayers(Func<string, Texture2D> loadImage)
+    private List<TileMapLayer> ReadLayers(Func<string, Texture2D> loadImage)
     {
-        List<TilemapLayer> layers = [];
+        List<TileMapLayer> layers = [];
 
         var elementName = "";
 
@@ -83,7 +83,7 @@ public sealed class TilemapReader : TiledReader
             {
                 "layer" => ReadTileLayer(),
                 "imagelayer" => ReadImageLayer(loadImage),
-                "objectgroup" => (TilemapLayer)ReadObjectLayer(),
+                "objectgroup" => (TileMapLayer)ReadObjectLayer(),
                 _ => null
             };
 
@@ -184,9 +184,9 @@ public sealed class TilemapReader : TiledReader
             _ => DrawOrder.TopDown,
         };
 
-    private List<TilemapObject> ReadObjects()
+    private List<TileMapObject> ReadObjects()
     {
-        var objects = new List<TilemapObject>();
+        var objects = new List<TileMapObject>();
 
         var elementName = "";
 
@@ -195,7 +195,7 @@ public sealed class TilemapReader : TiledReader
             elementName = _reader.LocalName;
 
             var attrs = ReadAttributes();
-            var obj = new TilemapObject
+            var obj = new TileMapObject
             {
                 Id = attrs.ToInt("id"),
                 Name = attrs.Try("name"),
@@ -220,7 +220,7 @@ public sealed class TilemapReader : TiledReader
             "right-up" => RenderOrder.RightUp,
             "left-down" => RenderOrder.LeftDown,
             "left-up" => RenderOrder.LeftUp,
-            _ => throw new NotImplementedException($"Tilemap RenderOrder of '{renderOrder}' is not implemented.")
+            _ => throw new NotImplementedException($"TileMap RenderOrder of '{renderOrder}' is not implemented.")
         };
 
     private static TilemapOrientation ToOrientation(string orientation)
@@ -230,6 +230,6 @@ public sealed class TilemapReader : TiledReader
             "isometric" => TilemapOrientation.Isometric,
             "staggered" => TilemapOrientation.IsometricStaggered,
             "hexagonal" => TilemapOrientation.HexagonalStaggered,
-            _ => throw new NotImplementedException($"Tilemap Orientation '{orientation}' is not implemented.")
+            _ => throw new NotImplementedException($"TileMap Orientation '{orientation}' is not implemented.")
         };
 }

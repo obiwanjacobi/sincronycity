@@ -1,24 +1,25 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace SinCronyCity.Core.Isometric.Tiled;
 
-public sealed class TilemapRenderer
+public sealed class TileMapRenderer
 {
-    private readonly Tilemap _tilemap;
+    private readonly TileMap _tileMap;
     private readonly Vector2 _tileOffset;
 
-    public TilemapRenderer(Tilemap tilemap)
+    public TileMapRenderer(TileMap tileMap)
     {
-        _tilemap = tilemap;
+        _tileMap = tileMap;
         ThrowIfUnsupported();
 
         // for iso
         // -1 because the tiles are drawn to the right and down of its position,
         // which requires one half tile width (less) of adjustment
-        _tileOffset = new Vector2(_tilemap.TileSize.Width * 0.5f * (_tilemap.Size.Height - 1), 0);
+        _tileOffset = new Vector2(_tileMap.TileSize.Width * 0.5f * (_tileMap.Size.Height - 1), 0);
     }
 
     /// <summary>Draws visible ImageLayers and TileLayers (in order).
@@ -26,7 +27,9 @@ public sealed class TilemapRenderer
     /// <param name="spriteBatch">Must not be null.</param>
     public void Draw(SpriteBatch spriteBatch, Action<DrawEvent> onDraw = null)
     {
-        foreach (var layer in _tilemap.Layers.Where(l => l.Visible).OrderBy(l => l.Id))
+        Debug.WriteLineIf(!_tileMap.Layers.Where(l => l.Visible).Any(), "WARNING: Drawing a tileMap with no visible layers.");
+
+        foreach (var layer in _tileMap.Layers.Where(l => l.Visible).OrderBy(l => l.Id))
         {
             Draw(spriteBatch, layer, onDraw);
         }
@@ -36,7 +39,7 @@ public sealed class TilemapRenderer
         //spriteBatch.DrawRectangle(new Rectangle(pos.X, pos.Y, 10, 10), Color.White);
     }
 
-    public void Draw(SpriteBatch spriteBatch, TilemapLayer layer, Action<DrawEvent> onDraw = null)
+    public void Draw(SpriteBatch spriteBatch, TileMapLayer layer, Action<DrawEvent> onDraw = null)
     {
         switch (layer)
         {
@@ -53,11 +56,11 @@ public sealed class TilemapRenderer
     {
         if (onDraw is null)
         {
-            for (ushort row = 0; row < tileLayer.Size.Width; row++)
+            for (ushort col = 0; col < tileLayer.Size.Width; col++)
             {
-                for (ushort col = 0; col < tileLayer.Size.Height; col++)
+                for (ushort row = 0; row < tileLayer.Size.Height; row++)
                 {
-                    DrawTile(row, col);
+                    DrawTile(col, row);
                 }
             }
         }
@@ -79,16 +82,16 @@ public sealed class TilemapRenderer
             }
         }
 
-        void DrawTile(ushort row, ushort col)
+        void DrawTile(ushort col, ushort row)
         {
-            var tileId = tileLayer.GetTileIdAt(row, col);
+            var tileId = tileLayer.GetTileIdAt(col, row);
             if (Tile.IsBlank(tileId)) return;
 
             var tileIdInTileset = Tile.IdInTileset(tileId);
-            var tileset = _tilemap.TilesetFor(tileIdInTileset);
+            var tileSet = _tileMap.TileSetFor(tileIdInTileset);
 
-            var tileBounds = tileset.GetBoundsFor(tileIdInTileset);
-            var pos = GridToScreenPixel(row, col) + tileLayer.Offset + _tileOffset;
+            var tileBounds = tileSet.GetBoundsFor(tileIdInTileset);
+            var pos = GridToScreenPixel(col, row) + tileLayer.Offset + _tileOffset;
 
             // not used
             var rotationOrigin = Vector2.Zero;
@@ -104,7 +107,7 @@ public sealed class TilemapRenderer
                         ? SpriteEffects.FlipHorizontally | SpriteEffects.FlipVertically
                         : SpriteEffects.None;
 
-            spriteBatch.Draw(tileset.Image, pos, tileBounds, tileLayer.TintColor ?? Color.White, rotation, rotationOrigin, scale, effects, depth);
+            spriteBatch.Draw(tileSet.Image, pos, tileBounds, tileLayer.TintColor ?? Color.White, rotation, rotationOrigin, scale, effects, depth);
         }
     }
 
@@ -113,11 +116,11 @@ public sealed class TilemapRenderer
         spriteBatch.Draw(imageLayer.Image, imageLayer.Offset, imageLayer.TintColor ?? Color.White);
     }
 
-    private Vector2 GridToScreenPixel(int row, int col)
+    private Vector2 GridToScreenPixel(int col, int row)
     {
-        return _tilemap.Orientation == TilemapOrientation.Isometric
-            ? GetIsometricPosition(row, col, _tilemap.TileSize.Width, _tilemap.TileSize.Height)
-            : GetOrthogonalPosition(row, col, _tilemap.TileSize.Width, _tilemap.TileSize.Height);
+        return _tileMap.Orientation == TilemapOrientation.Isometric
+            ? GetIsometricPosition(col, row, _tileMap.TileSize.Width, _tileMap.TileSize.Height)
+            : GetOrthogonalPosition(col, row, _tileMap.TileSize.Width, _tileMap.TileSize.Height);
     }
 
     private static Vector2 GetOrthogonalPosition(int gridX, int gridY, int pixelWidth, int pixelHeight)
@@ -136,11 +139,11 @@ public sealed class TilemapRenderer
 
     private void ThrowIfUnsupported()
     {
-        bool orientation = _tilemap.Orientation == TilemapOrientation.HexagonalStaggered ||
-                           _tilemap.Orientation == TilemapOrientation.IsometricStaggered;
+        bool orientation = _tileMap.Orientation == TilemapOrientation.HexagonalStaggered ||
+                           _tileMap.Orientation == TilemapOrientation.IsometricStaggered;
 
         if (orientation)
-            throw new NotSupportedException("Your Tilemap uses features that are not supported.");
+            throw new NotSupportedException("Your TileMap uses features that are not supported.");
     }
 }
 

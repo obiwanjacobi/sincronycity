@@ -6,26 +6,26 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace SinCronyCity.Core.Isometric.Tiled;
 
-public sealed class TilesetReader : TiledReader
+public sealed class TileSetReader : TiledReader
 {
-    public static Tileset Read(Stream xmlStream, Func<string, Texture2D> loadImage)
+    public static TileSet Read(Stream xmlStream, Func<string, Texture2D> loadImage)
     {
         ArgumentNullException.ThrowIfNull(xmlStream);
         ArgumentNullException.ThrowIfNull(loadImage);
 
-        using var reader = new TilesetReader(xmlStream);
+        using var reader = new TileSetReader(xmlStream);
         return reader.ReadTileset(loadImage);
     }
 
-    private TilesetReader(Stream xmlStream)
+    private TileSetReader(Stream xmlStream)
         : base(xmlStream)
     { }
 
-    private Tileset ReadTileset(Func<string, Texture2D> loadImage)
+    private TileSet ReadTileset(Func<string, Texture2D> loadImage)
     {
         _reader.MoveToContent();
         ThrowIfElementIsNot("tileset");
-        var tilesetAttrs = ReadAttributes();
+        var tileSetAttrs = ReadAttributes();
         var offsetAttrs = ReadTileOffset();
         var gridAttrs = ReadGrid();
         var transAttrs = ReadTransformations();
@@ -39,30 +39,30 @@ public sealed class TilesetReader : TiledReader
             gridAttrs["height"] = imageAttrs["height"];
         }
 
-        var tilesetImage = loadImage(imageAttrs["source"]);
+        var tileSetImage = loadImage(imageAttrs["source"]);
 
         var orientation = ToOrientation(gridAttrs.Try("orientation"));
 
-        return new Tileset()
+        return new TileSet()
         {
-            TiledVersion = tilesetAttrs["tiledversion"],
-            Version = tilesetAttrs["version"],
-            Name = tilesetAttrs["name"],
-            TileCount = tilesetAttrs.ToInt("tilecount"),
-            TileColumns = tilesetAttrs.ToInt("columns"),
-            TileSize = new Size(tilesetAttrs.ToInt("tilewidth"),
-                                tilesetAttrs.ToInt("tileheight")),
+            TiledVersion = tileSetAttrs["tiledversion"],
+            Version = tileSetAttrs["version"],
+            Name = tileSetAttrs["name"],
+            TileCount = tileSetAttrs.ToInt("tilecount"),
+            TileColumns = tileSetAttrs.ToInt("columns"),
+            TileSize = new Size(tileSetAttrs.ToInt("tilewidth"),
+                                tileSetAttrs.ToInt("tileheight")),
             TileOffset = new Point(offsetAttrs.TryToInt("x"),
                                    offsetAttrs.TryToInt("y")),
-            BackgroundColor = Coerce.ToColor(tilesetAttrs.Try("backgroundcolor")),
-            RenderSize = ToRenderSize(tilesetAttrs.Try("tilerendersize")),
-            FillMode = ToFillMode(tilesetAttrs.Try("fillmode")),
+            BackgroundColor = Coerce.ToColor(tileSetAttrs.Try("backgroundcolor")),
+            RenderSize = ToRenderSize(tileSetAttrs.Try("tilerendersize")),
+            FillMode = ToFillMode(tileSetAttrs.Try("fillmode")),
             Orientation = orientation,
-            ObjectAlignment = ToObjectAlignment(tilesetAttrs.Try("objectalignment"), orientation == TilesetOrientation.Isometric),
+            ObjectAlignment = ToObjectAlignment(tileSetAttrs.Try("objectalignment"), orientation == TileSetOrientation.Isometric),
             GridSize = new Size(gridAttrs.ToInt("width"),
                                 gridAttrs.ToInt("height")),
             Transformation = ToTransformation(transAttrs),
-            Image = tilesetImage,
+            Image = tileSetImage,
             Properties = properties,
         };
     }
@@ -114,11 +114,11 @@ public sealed class TilesetReader : TiledReader
             _ => isIsometric ? ObjectAlignment.Bottom : ObjectAlignment.BottomLeft,
         };
 
-    private static TilesetOrientation ToOrientation(string attrValue)
+    private static TileSetOrientation ToOrientation(string attrValue)
         => attrValue switch
         {
-            "isometric" => TilesetOrientation.Isometric,
-            _ => TilesetOrientation.Orthogonal,
+            "isometric" => TileSetOrientation.Isometric,
+            _ => TileSetOrientation.Orthogonal,
         };
 
     private static FillMode ToFillMode(string attrValue)

@@ -36,18 +36,16 @@ namespace SinCronyCity.Core
         /// </summary>
         public SinCronyCityGame()
         {
-            graphicsDeviceManager = new GraphicsDeviceManager(this);
-            graphicsDeviceManager.PreferredBackBufferWidth = 2048;
-            graphicsDeviceManager.PreferredBackBufferHeight = 1600;
+            graphicsDeviceManager = new GraphicsDeviceManager(this)
+            {
+                PreferredBackBufferWidth = 2048,
+                PreferredBackBufferHeight = 1600,
+                SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight
+            };
 
             // Share GraphicsDeviceManager as a service.
             Services.AddService(typeof(GraphicsDeviceManager), graphicsDeviceManager);
-
             Content.RootDirectory = "Content";
-
-            // Configure screen orientations.
-            graphicsDeviceManager.SupportedOrientations = DisplayOrientation.LandscapeLeft | DisplayOrientation.LandscapeRight;
-
             IsMouseVisible = true;
         }
 
@@ -73,8 +71,8 @@ namespace SinCronyCity.Core
             LocalizationManager.SetCulture(selectedLanguage);
         }
 
-        private Tilemap _tilemap;
-        private TilemapRenderer _tileRenderer;
+        private TileMap _tileMap;
+        private TileMapRenderer _tileRenderer;
         private SpriteBatch _spriteBatch;
 
         /// <summary>
@@ -84,10 +82,10 @@ namespace SinCronyCity.Core
         {
             //base.LoadContent();
 
-            var loader = new TilemapLoader(GraphicsDevice, Content.RootDirectory);
-            _tilemap = loader.LoadTilemap("Tiled/tilemap1.tmx");
+            var loader = new TileMapLoader(GraphicsDevice, Content.RootDirectory);
+            _tileMap = loader.LoadTileMap("Tiled/tilemap1.tmx");
 
-            _tileRenderer = new TilemapRenderer(_tilemap);
+            _tileRenderer = new TileMapRenderer(_tileMap);
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
         }

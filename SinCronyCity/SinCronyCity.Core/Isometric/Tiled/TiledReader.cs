@@ -32,12 +32,12 @@ public abstract class TiledReader : IDisposable
         return attrs;
     }
 
-    internal List<TilemapProperty> ReadProperties()
+    internal List<TileMapProperty> ReadProperties()
     {
         if (!MoveToElement("properties")) return [];
         _reader.Read(); // advance
 
-        var properties = new List<TilemapProperty>();
+        var properties = new List<TileMapProperty>();
 
         var elementName = "";
 
@@ -46,7 +46,7 @@ public abstract class TiledReader : IDisposable
             elementName = _reader.LocalName;
 
             var attrs = ReadAttributes();
-            var prop = new TilemapProperty
+            var prop = new TileMapProperty
             {
                 Name = attrs["name"],
                 Type = ToPropertyDataType(attrs["type"]),
