@@ -19,7 +19,7 @@ public sealed class TileMapRenderer
         // for iso
         // -1 because the tiles are drawn to the right and down of its position,
         // which requires one half tile width (less) of adjustment
-        _tileOffset = new Vector2(_tileMap.TileSize.Width * 0.5f * (_tileMap.Size.Height - 1), 0);
+        _tileOffset = new Vector2(_tileMap.TileSize.Width * 0.5f * (_tileMap.Size.Height - 1), _tileMap.TileSize.Height * (_tileMap.TileLayers.Count() - 1));
     }
 
     /// <summary>Draws visible ImageLayers and TileLayers (in order).

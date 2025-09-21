@@ -29,6 +29,8 @@ namespace SinCronyCity.Core
         /// </summary>
         public readonly static bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
 
+        private Player _player;
+
         /// <summary>
         /// Initializes a new instance of the game. Configures platform-specific settings, 
         /// initializes services like settings and leaderboard managers, and sets up the 
@@ -55,8 +57,6 @@ namespace SinCronyCity.Core
         /// </summary>
         protected override void Initialize()
         {
-            base.Initialize();
-
             // Load supported languages and set the default language.
             List<CultureInfo> cultures = LocalizationManager.GetSupportedCultures();
             var languages = new List<CultureInfo>();
@@ -69,6 +69,10 @@ namespace SinCronyCity.Core
             // based on what the user or operating system selected.
             var selectedLanguage = LocalizationManager.DEFAULT_CULTURE_CODE;
             LocalizationManager.SetCulture(selectedLanguage);
+
+            _player = new Player();
+
+            base.Initialize();
         }
 
         private TileMap _tileMap;
@@ -84,8 +88,10 @@ namespace SinCronyCity.Core
 
             var loader = new TileMapLoader(GraphicsDevice, Content.RootDirectory);
             _tileMap = loader.LoadTileMap("Tiled/tilemap1.tmx");
-
             _tileRenderer = new TileMapRenderer(_tileMap);
+
+            _player.LoadContent(Content);
+
 
             _spriteBatch = new SpriteBatch(GraphicsDevice);
         }
@@ -103,7 +109,8 @@ namespace SinCronyCity.Core
                 || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
 
-            // TODO: Add your update logic here
+            _player.Update(gameTime);
+            _player.Move();
 
             base.Update(gameTime);
         }
@@ -119,8 +126,13 @@ namespace SinCronyCity.Core
             GraphicsDevice.Clear(Color.DarkSlateGray);
 
             var scale = 3f;
-            _spriteBatch.Begin(transformMatrix: Matrix.CreateScale(scale) * Matrix.CreateTranslation(64, 5 * 32 * scale, 0));
+            _spriteBatch.Begin(transformMatrix: Matrix.CreateScale(scale) * Matrix.CreateTranslation(64, 1 * 32 * scale, 0));
+
             _tileRenderer.Draw(_spriteBatch);
+
+            var playerOffset = new Vector2(64, 1 * 32) * scale;
+            _player.Draw(_spriteBatch, playerOffset);
+
             _spriteBatch.End();
 
             base.Draw(gameTime);
